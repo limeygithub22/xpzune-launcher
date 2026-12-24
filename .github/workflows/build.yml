@@ -25,6 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -41,7 +42,13 @@ jobs:
           rm -rf /tmp/proot && mkdir -p /tmp/proot
           wget -q "https://github.com/ahmed-alnassif/proot/releases/latest/download/proot-aarch64.zip" -O /tmp/proot/proot-aarch64.zip
           unzip -o /tmp/proot/proot-aarch64.zip -d /tmp/proot
-          cp /tmp/proot/proot app/src/main/jniLibs/arm64-v8a/libproot.so
+          PROOT_BIN=$(find /tmp/proot -type f -name 'proot' | head -1)
+          LOADER_BIN=$(find /tmp/proot -type f -name 'loader' | head -1)
+          test -n "$PROOT_BIN"
+          cp "$PROOT_BIN" app/src/main/jniLibs/arm64-v8a/libproot.so
+          if [ -n "$LOADER_BIN" ]; then cp "$LOADER_BIN" app/src/main/jniLibs/arm64-v8a/libproot_loader.so; fi
+          chmod +x app/src/main/jniLibs/arm64-v8a/*
+          file app/src/main/jniLibs/arm64-v8a/*
           ls -la app/src/main/jniLibs/arm64-v8a/
 
       - name: Fetch Zune theme assets
@@ -57,17 +64,14 @@ jobs:
       - name: Extract XP assets
         run: |
           set -e
-          python3 scripts/extract_xp_assets.py || echo "Asset extraction skipped/failed gracefully"
+          python3 scripts/extract_xp_assets.py
           ls -la app/src/main/res/drawable-nodpi/ || true
 
-      - name: Install Gradle
-        run: |
-          wget -q https://services.gradle.org/distributions/gradle-8.4-bin.zip -O /tmp/gradle.zip
-          sudo unzip -q /tmp/gradle.zip -d /opt
-          echo "/opt/gradle-8.4/bin" >> $GITHUB_PATH
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
