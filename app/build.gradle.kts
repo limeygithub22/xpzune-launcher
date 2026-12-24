@@ -34,6 +34,11 @@ android {
         aidl = true
     }
 
+    androidResources {
+        // Bundle the rootfs archive without recompressing it (avoids OOM on large assets).
+        noCompress += listOf("xz", "txz")
+    }
+
     packaging {
         jniLibs {
             useLegacyPackaging = true
