@@ -37,6 +37,8 @@ class HomeActivity : Activity() {
         taskbar = findViewById(R.id.taskbar)
         startButton = findViewById(R.id.startButton)
         startMenu = findViewById(R.id.startMenu)
+        val smBg = ZuneAssetLoader.loadBitmap(this, "bg_start_menu_body")
+        if (smBg != null) startMenu.background = smBg
         clockText = findViewById(R.id.clockText)
 
         val tbBg = ZuneAssetLoader.loadBitmap(this, "bg_taskbar_zune")
