@@ -13,27 +13,97 @@
 
     <LinearLayout
         android:id="@+id/startMenu"
-        android:layout_width="420dp"
-        android:layout_height="360dp"
+        android:layout_width="380dp"
+        android:layout_height="520dp"
         android:layout_gravity="bottom|start"
-        android:layout_marginBottom="48dp"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        android:background="#1E1E1E">
+        android:layout_marginBottom="44dp"
+        android:orientation="vertical"
+        android:visibility="gone">
 
         <LinearLayout
-            android:id="@+id/startMenuLeft"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical" />
+            android:id="@+id/startMenuHeader"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:background="@drawable/bg_start_menu_header">
+
+            <ImageView
+                android:id="@+id/startMenuAvatar"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:src="@drawable/ic_windows_logo"
+                android:background="#FFFFFF"
+                android:padding="2dp" />
+
+            <TextView
+                android:id="@+id/startMenuUser"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="User"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:paddingStart="10dp"
+                android:shadowColor="#555555"
+                android:shadowDx="0"
+                android:shadowDy="0"
+                android:shadowRadius="3" />
+        </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/startMenuRight"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:orientation="vertical" />
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/startMenuLeft"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="8dp" />
+
+            <LinearLayout
+                android:id="@+id/startMenuRight"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="#D3E5FA"
+                android:padding="8dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/startMenuFooter"
+            android:layout_width="match_parent"
+            android:layout_height="43dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical|end"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:background="#1E1E1E">
+
+            <Button
+                android:id="@+id/btnLogOff"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:text="Log Off"
+                android:textSize="11sp"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnTurnOff"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:text="Turn Off Computer"
+                android:textSize="11sp"
+                android:textColor="#FFFFFF"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout

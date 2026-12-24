@@ -53,6 +53,9 @@ class HomeActivity : Activity() {
         loadDesktopIcons()
         renderDesktop()
         registerForContextMenu(desktopGrid)
+        desktopGrid.setOnClickListener {
+            if (startMenu.visibility == View.VISIBLE) toggleStartMenu()
+        }
 
         requestStoragePermission()
 
@@ -246,58 +249,149 @@ class HomeActivity : Activity() {
         leftCol.removeAllViews()
         rightCol.removeAllViews()
 
+        // Header user name
+        findViewById<TextView>(R.id.startMenuUser).text =
+            (getSystemService(Context.USER_SERVICE) as? android.os.UserManager)?.let { "User" } ?: "User"
+
         val pm = packageManager
         val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             .filter { pm.getLaunchIntentForPackage(it.packageName) != null }
             .sortedBy { pm.getApplicationLabel(it).toString() }
 
-        for (app in apps.take(12)) {
-            val btn = Button(this).apply {
-                text = pm.getApplicationLabel(app).toString()
-                setOnClickListener {
-                    val i = pm.getLaunchIntentForPackage(app.packageName)
-                    if (i != null) startActivity(i)
-                }
+        // Pinned apps (Internet + E-mail style entries)
+        addLeftPinned(leftCol, "Internet", "com.android.chrome", R.drawable.xp_shell_12)
+        addLeftPinned(leftCol, "E-mail", "com.google.android.gm", R.drawable.xp_shell_13)
+
+        addDivider(leftCol, false)
+
+        // Recent / frequent apps
+        for (app in apps.take(6)) {
+            addLeftItem(leftCol, pm.getApplicationLabel(app).toString(), R.drawable.xp_shell_12) {
+                val i = pm.getLaunchIntentForPackage(app.packageName)
+                if (i != null) startActivity(i)
+                toggleStartMenu()
             }
-            leftCol.addView(btn)
         }
 
+        // Pinned exe shortcuts
         for (ic in desktopIcons.filter { it.type == "exe" }) {
-            val btn = Button(this).apply {
-                text = ic.label
-                setOnClickListener { WineRunner.run(this@HomeActivity, ic.value) }
-            }
-            leftCol.addView(btn)
+            addLeftItem(leftCol, ic.label, R.drawable.ic_exe) { WineRunner.run(this@HomeActivity, ic.value); toggleStartMenu() }
         }
 
-        val allProg = Button(this).apply {
-            text = "All Programs \u25B6"
+        // All Programs at bottom
+        val allProg = TextView(this).apply {
+            text = "All Programs  \u25B6"
+            setTextColor(Color.parseColor("#000000"))
+            textSize = 11f
+            setPadding(4, 6, 4, 6)
+            setTypeface(null, android.graphics.Typeface.BOLD)
             setOnClickListener { /* expand */ }
         }
-        leftCol.addView(allProg)
-
-        val items = listOf(
-            "My Computer" to { startActivity(Intent(this, ExplorerActivity::class.java)) },
-            "Control Panel" to { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) },
-            "Wine Setup" to { startActivity(Intent(this, SetupActivity::class.java)) },
-            "Turn Off Computer" to { finishAffinity() }
-        )
-        for ((label, action) in items) {
-            val iconRes = when (label) {
-                "My Computer" -> R.drawable.ic_my_computer
-                "Control Panel" -> R.drawable.ic_control_panel
-                else -> R.drawable.ic_folder
-            }
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            val iv = ImageView(this).apply {
-                setImageResource(iconRes)
+        val allProgRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(ImageView(this@HomeActivity).apply {
+                setImageResource(R.drawable.xp_shell_12)
                 layoutParams = LinearLayout.LayoutParams(32, 32)
-            }
-            val tv = TextView(this).apply { text = label; setPadding(8, 0, 0, 0) }
-            row.addView(iv); row.addView(tv)
-            row.setOnClickListener { action() }
-            rightCol.addView(row)
+            })
+            addView(allProg)
         }
+        leftCol.addView(allProgRow)
+
+        // Right column items
+        addRightItem(rightCol, "My Documents", R.drawable.ic_folder) { toggleStartMenu() }
+        addRightItem(rightCol, "My Recent Documents", R.drawable.ic_folder) { toggleStartMenu() }
+        addRightItem(rightCol, "My Pictures", R.drawable.ic_folder) { toggleStartMenu() }
+        addRightItem(rightCol, "My Music", R.drawable.ic_folder) { toggleStartMenu() }
+        addRightItem(rightCol, "My Computer", R.drawable.ic_my_computer) { startActivity(Intent(this, ExplorerActivity::class.java)); toggleStartMenu() }
+        addRightItem(rightCol, "My Network Places", R.drawable.xp_shell_18) { toggleStartMenu() }
+        addDivider(rightCol, true)
+        addRightItem(rightCol, "Control Panel", R.drawable.ic_control_panel) { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)); toggleStartMenu() }
+        addRightItem(rightCol, "Printers and Faxes", R.drawable.ic_control_panel) { toggleStartMenu() }
+        addDivider(rightCol, true)
+        addRightItem(rightCol, "Help and Support", R.drawable.ic_folder) { toggleStartMenu() }
+        addRightItem(rightCol, "Search", R.drawable.xp_shell_25) { toggleStartMenu() }
+        addRightItem(rightCol, "Run...", R.drawable.xp_shell_26) { toggleStartMenu() }
+
+        // Footer buttons
+        findViewById<Button>(R.id.btnLogOff).setOnClickListener { /* log off */ }
+        findViewById<Button>(R.id.btnTurnOff).setOnClickListener { finishAffinity() }
+    }
+
+    private fun addLeftPinned(parent: LinearLayout, label: String, pkg: String, iconRes: Int) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(4, 6, 4, 6)
+            setBackgroundResource(R.drawable.start_item_selector)
+        }
+        val iv = ImageView(this).apply {
+            setImageResource(iconRes)
+            layoutParams = LinearLayout.LayoutParams(32, 32)
+        }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(6, 0, 0, 0) }
+        val intentTv = TextView(this).apply { text = label; textSize = 11f;             setTypeface(null, android.graphics.Typeface.BOLD); setTextColor(resources.getColorStateList(R.color.start_item_text_left, theme)) }
+        val progTv = TextView(this).apply { text = label; textSize = 10f; setTextColor(Color.parseColor("#808080")) }
+        col.addView(intentTv); col.addView(progTv)
+        row.addView(iv); row.addView(col)
+        row.setOnClickListener {
+            try { startActivity(packageManager.getLaunchIntentForPackage(pkg)) } catch (_: Exception) { }
+            toggleStartMenu()
+        }
+        parent.addView(row)
+    }
+
+    private fun addLeftItem(parent: LinearLayout, label: String, iconRes: Int, action: () -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(4, 4, 4, 4)
+            setBackgroundResource(R.drawable.start_item_selector)
+        }
+        val iv = ImageView(this).apply {
+            setImageResource(iconRes)
+            layoutParams = LinearLayout.LayoutParams(32, 32)
+        }
+        val tv = TextView(this).apply {
+            text = label
+            textSize = 11f
+            setTextColor(resources.getColorStateList(R.color.start_item_text_left, theme))
+            setPadding(6, 0, 0, 0)
+        }
+        row.addView(iv); row.addView(tv)
+        row.setOnClickListener { action() }
+        parent.addView(row)
+    }
+
+    private fun addRightItem(parent: LinearLayout, label: String, iconRes: Int, action: () -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(4, 4, 4, 4)
+            setBackgroundResource(R.drawable.start_item_selector)
+        }
+        val iv = ImageView(this).apply {
+            setImageResource(iconRes)
+            layoutParams = LinearLayout.LayoutParams(24, 24)
+        }
+        val tv = TextView(this).apply {
+            text = label
+            textSize = 10f
+            setTextColor(resources.getColorStateList(R.color.start_item_text_right, theme))
+            setTypeface(null, if (label.startsWith("My ")) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            setPadding(6, 0, 0, 0)
+        }
+        row.addView(iv); row.addView(tv)
+        row.setOnClickListener { action() }
+        parent.addView(row)
+    }
+
+    private fun addDivider(parent: LinearLayout, light: Boolean) {
+        val d = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1)
+            setBackgroundColor(if (light) Color.parseColor("#AEBAD6") else Color.parseColor("#D0D0D0"))
+        }
+        parent.addView(d)
     }
 
     override fun onCreateContextMenu(menu: ContextMenu?, v: View?, menuInfo: ContextMenu.ContextMenuInfo?) {

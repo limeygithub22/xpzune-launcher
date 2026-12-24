@@ -8,4 +8,6 @@
     <color name="button_shadow">#B4B4B4</color>
     <color name="label_text">#F5F5F5</color>
     <color name="desktop_bg">#1A1A1A</color>
+    <color name="start_hover">#E86A17</color>
+    <color name="start_right_hover">#D76A27</color>
 </resources>
