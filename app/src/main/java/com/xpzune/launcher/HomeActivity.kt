@@ -26,6 +26,7 @@ class HomeActivity : Activity() {
     private lateinit var startMenu: LinearLayout
     private lateinit var clockText: TextView
     private val desktopIcons = mutableListOf<DesktopIcon>()
+    private var allProgramsOpen: Boolean = false
 
     data class DesktopIcon(val label: String, val type: String, val value: String)
 
@@ -250,53 +251,18 @@ class HomeActivity : Activity() {
         rightCol.removeAllViews()
 
         // Header user name
-        findViewById<TextView>(R.id.startMenuUser).text =
-            (getSystemService(Context.USER_SERVICE) as? android.os.UserManager)?.let { "User" } ?: "User"
+        findViewById<TextView>(R.id.startMenuUser).text = "User"
 
         val pm = packageManager
         val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             .filter { pm.getLaunchIntentForPackage(it.packageName) != null }
             .sortedBy { pm.getApplicationLabel(it).toString() }
 
-        // Pinned apps (Internet + E-mail style entries)
-        addLeftPinned(leftCol, "Internet", "com.android.chrome", R.drawable.xp_shell_12)
-        addLeftPinned(leftCol, "E-mail", "com.google.android.gm", R.drawable.xp_shell_13)
-
-        addDivider(leftCol, false)
-
-        // Recent / frequent apps
-        for (app in apps.take(6)) {
-            addLeftItem(leftCol, pm.getApplicationLabel(app).toString(), R.drawable.xp_shell_12) {
-                val i = pm.getLaunchIntentForPackage(app.packageName)
-                if (i != null) startActivity(i)
-                toggleStartMenu()
-            }
+        if (allProgramsOpen) {
+            buildAllProgramsPane(leftCol, apps, pm)
+        } else {
+            buildNormalLeftPane(leftCol, apps, pm)
         }
-
-        // Pinned exe shortcuts
-        for (ic in desktopIcons.filter { it.type == "exe" }) {
-            addLeftItem(leftCol, ic.label, R.drawable.ic_exe) { WineRunner.run(this@HomeActivity, ic.value); toggleStartMenu() }
-        }
-
-        // All Programs at bottom
-        val allProg = TextView(this).apply {
-            text = "All Programs  \u25B6"
-            setTextColor(Color.parseColor("#000000"))
-            textSize = 11f
-            setPadding(4, 6, 4, 6)
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setOnClickListener { /* expand */ }
-        }
-        val allProgRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(ImageView(this@HomeActivity).apply {
-                setImageResource(R.drawable.xp_shell_12)
-                layoutParams = LinearLayout.LayoutParams(32, 32)
-            })
-            addView(allProg)
-        }
-        leftCol.addView(allProgRow)
 
         // Right column items
         addRightItem(rightCol, "My Documents", R.drawable.ic_folder) { toggleStartMenu() }
@@ -318,7 +284,102 @@ class HomeActivity : Activity() {
         findViewById<Button>(R.id.btnTurnOff).setOnClickListener { finishAffinity() }
     }
 
-    private fun addLeftPinned(parent: LinearLayout, label: String, pkg: String, iconRes: Int) {
+    private fun buildNormalLeftPane(leftCol: LinearLayout, apps: List<android.content.pm.ApplicationInfo>, pm: PackageManager) {
+        // Real pinned apps: a browser and an email client if installed.
+        val browser = apps.firstOrNull { ai ->
+            val p = ai.packageName.lowercase()
+            p.contains("chrome") || p.contains("firefox") || p.contains("browser") || p.contains("edge") || p.contains("opera") || p.contains("samsung")
+        }
+        val email = apps.firstOrNull { ai ->
+            val p = ai.packageName.lowercase()
+            p.contains("mail") || p.contains("gmail") || p.contains("outlook") || p.contains("email")
+        }
+        val pinned = listOfNotNull(browser, email).distinct()
+        val fallbackPinned = if (pinned.isEmpty()) apps.take(2) else pinned
+        for (ai in fallbackPinned) {
+            addLeftPinnedApp(leftCol, ai, pm)
+        }
+
+        addDivider(leftCol, false)
+
+        // Recent / frequent apps
+        val recent = apps.filter { it !in fallbackPinned }.take(6)
+        for (app in recent) {
+            addLeftItem(leftCol, pm.getApplicationLabel(app).toString(), R.drawable.xp_shell_12) {
+                val i = pm.getLaunchIntentForPackage(app.packageName)
+                if (i != null) startActivity(i)
+                toggleStartMenu()
+            }
+        }
+
+        // Pinned exe shortcuts
+        for (ic in desktopIcons.filter { it.type == "exe" }) {
+            addLeftItem(leftCol, ic.label, R.drawable.ic_exe) { WineRunner.run(this@HomeActivity, ic.value); toggleStartMenu() }
+        }
+
+        // All Programs at bottom
+        val allProgRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(4, 6, 4, 6)
+            setBackgroundResource(R.drawable.start_item_selector)
+            addView(ImageView(this@HomeActivity).apply {
+                setImageResource(R.drawable.xp_shell_12)
+                layoutParams = LinearLayout.LayoutParams(32, 32)
+            })
+            val tv = TextView(this@HomeActivity).apply {
+                text = "All Programs  \u25B6"
+                setTextColor(resources.getColorStateList(R.color.start_item_text_left, theme))
+                textSize = 11f
+                setPadding(6, 0, 0, 0)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            }
+            addView(tv)
+            setOnClickListener {
+                allProgramsOpen = true
+                populateStartMenu()
+            }
+        }
+        leftCol.addView(allProgRow)
+    }
+
+    private fun buildAllProgramsPane(leftCol: LinearLayout, apps: List<android.content.pm.ApplicationInfo>, pm: PackageManager) {
+        // Back button
+        val backRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(4, 6, 4, 6)
+            setBackgroundResource(R.drawable.start_item_selector)
+            addView(ImageView(this@HomeActivity).apply {
+                setImageResource(R.drawable.xp_shell_12)
+                layoutParams = LinearLayout.LayoutParams(32, 32)
+            })
+            val tv = TextView(this@HomeActivity).apply {
+                text = "\u25C0  Back"
+                setTextColor(resources.getColorStateList(R.color.start_item_text_left, theme))
+                textSize = 11f
+                setPadding(6, 0, 0, 0)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            }
+            addView(tv)
+            setOnClickListener {
+                allProgramsOpen = false
+                populateStartMenu()
+            }
+        }
+        leftCol.addView(backRow)
+        addDivider(leftCol, false)
+
+        for (app in apps) {
+            addLeftItem(leftCol, pm.getApplicationLabel(app).toString(), R.drawable.xp_shell_12) {
+                val i = pm.getLaunchIntentForPackage(app.packageName)
+                if (i != null) startActivity(i)
+                toggleStartMenu()
+            }
+        }
+    }
+
+    private fun addLeftPinnedApp(parent: LinearLayout, ai: android.content.pm.ApplicationInfo, pm: PackageManager) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -326,16 +387,26 @@ class HomeActivity : Activity() {
             setBackgroundResource(R.drawable.start_item_selector)
         }
         val iv = ImageView(this).apply {
-            setImageResource(iconRes)
+            setImageDrawable(pm.getApplicationIcon(ai))
             layoutParams = LinearLayout.LayoutParams(32, 32)
         }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(6, 0, 0, 0) }
-        val intentTv = TextView(this).apply { text = label; textSize = 11f;             setTypeface(null, android.graphics.Typeface.BOLD); setTextColor(resources.getColorStateList(R.color.start_item_text_left, theme)) }
-        val progTv = TextView(this).apply { text = label; textSize = 10f; setTextColor(Color.parseColor("#808080")) }
+        val intentTv = TextView(this).apply {
+            text = pm.getApplicationLabel(ai).toString()
+            textSize = 11f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(resources.getColorStateList(R.color.start_item_text_left, theme))
+        }
+        val progTv = TextView(this).apply {
+            text = if (ai.packageName.contains("mail", true)) "E-mail" else "Internet"
+            textSize = 10f
+            setTextColor(Color.parseColor("#808080"))
+        }
         col.addView(intentTv); col.addView(progTv)
         row.addView(iv); row.addView(col)
         row.setOnClickListener {
-            try { startActivity(packageManager.getLaunchIntentForPackage(pkg)) } catch (_: Exception) { }
+            val i = pm.getLaunchIntentForPackage(ai.packageName)
+            if (i != null) startActivity(i)
             toggleStartMenu()
         }
         parent.addView(row)

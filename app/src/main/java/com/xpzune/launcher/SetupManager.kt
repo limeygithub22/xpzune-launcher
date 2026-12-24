@@ -46,10 +46,9 @@ object SetupManager {
         }
     }
 
-    fun installFromUri(ctx: Context, uri: Uri, onProgress: (String) -> Unit): Boolean {
+    fun extractTarXz(ctx: Context, input: java.io.InputStream, onProgress: (String) -> Unit): Boolean {
         return try {
             onProgress("Extracting rootfs...")
-            val input = ctx.contentResolver.openInputStream(uri) ?: return false
             val xz = XZInputStream(input)
             val tar = TarArchiveInputStream(xz)
             val root = rootfsDir(ctx)
@@ -72,6 +71,35 @@ object SetupManager {
             onProgress("Configuring Wine theme...")
             injectZuneTheme(ctx)
             true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun installFromUri(ctx: Context, uri: Uri, onProgress: (String) -> Unit): Boolean {
+        return try {
+            val input = ctx.contentResolver.openInputStream(uri) ?: return false
+            extractTarXz(ctx, input, onProgress)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun hasBundledRootfs(ctx: Context): Boolean {
+        return try {
+            ctx.assets.list("")?.contains("rootfs.tar.xz") == true ||
+                ctx.assets.list("")?.contains("rootfs.txz") == true
+        } catch (_: Exception) { false }
+    }
+
+    fun installFromAssets(ctx: Context, onProgress: (String) -> Unit): Boolean {
+        return try {
+            val name = if (ctx.assets.list("")?.contains("rootfs.tar.xz") == true) "rootfs.tar.xz" else "rootfs.txz"
+            onProgress("Extracting bundled rootfs...")
+            val input = ctx.assets.open(name)
+            extractTarXz(ctx, input, onProgress)
         } catch (e: Exception) {
             e.printStackTrace()
             false

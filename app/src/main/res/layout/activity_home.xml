@@ -85,24 +85,34 @@
             android:gravity="center_vertical|end"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
-            android:background="#1E1E1E">
+            android:background="@drawable/footer_gradient">
 
             <Button
                 android:id="@+id/btnLogOff"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
+                android:background="@drawable/footer_button_selector"
                 android:text="Log Off"
                 android:textSize="11sp"
-                android:textColor="#FFFFFF" />
+                android:textColor="#FFFFFF"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp" />
 
             <Button
                 android:id="@+id/btnTurnOff"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
+                android:background="@drawable/footer_button_selector"
                 android:text="Turn Off Computer"
                 android:textSize="11sp"
                 android:textColor="#FFFFFF"
-                android:layout_marginStart="8dp" />
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp" />
         </LinearLayout>
     </LinearLayout>
 

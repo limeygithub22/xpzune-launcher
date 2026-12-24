@@ -61,6 +61,13 @@ jobs:
           fi
           ls -la app/src/main/assets/zune_theme/ || true
 
+      - name: Fetch rootfs into app assets
+        run: |
+          set -e
+          mkdir -p app/src/main/assets
+          wget -q "https://github.com/Ilya114/Box64Droid/releases/download/stable/box64droid-rootfs.tar.xz" -O app/src/main/assets/rootfs.tar.xz || echo "rootfs download failed; app will download at first boot"
+          ls -lh app/src/main/assets/ || true
+
       - name: Extract XP assets
         run: |
           set -e

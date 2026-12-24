@@ -21,6 +21,36 @@ class SetupActivity : Activity() {
         progressBar = findViewById(R.id.progressBar)
         pickBtn = findViewById(R.id.pickButton)
         downloadBtn = findViewById(R.id.downloadButton)
+        findViewById<Button>(R.id.bundledButton).setOnClickListener {
+            if (!SetupManager.hasBundledRootfs(this)) {
+                status.text = "No bundled rootfs in assets."
+                return@setOnClickListener
+            }
+            status.text = "Installing bundled rootfs..."
+            Thread {
+                val ok = SetupManager.installFromAssets(this) { msg ->
+                    runOnUiThread { status.text = msg }
+                }
+                runOnUiThread {
+                    if (ok) { status.text = "Done. Returning to desktop."; finish() }
+                    else { status.text = "Install failed." }
+                }
+            }.start()
+        }
+
+        // Auto-install bundled rootfs on first boot if present and not installed.
+        if (!SetupManager.isInstalled(this) && SetupManager.hasBundledRootfs(this)) {
+            status.text = "Installing bundled rootfs..."
+            Thread {
+                val ok = SetupManager.installFromAssets(this) { msg ->
+                    runOnUiThread { status.text = msg }
+                }
+                runOnUiThread {
+                    if (ok) { status.text = "Done. Returning to desktop."; finish() }
+                    else { status.text = "Install failed." }
+                }
+            }.start()
+        }
 
         pickBtn.setOnClickListener {
             val i = Intent(Intent.ACTION_GET_CONTENT)
