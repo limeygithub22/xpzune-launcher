@@ -167,4 +167,26 @@ try:
 except Exception as e:
     print("Pillow fallback failed:", e)
 
+# --- 4. Sanitize extracted resource filenames for Android ---
+import re
+for f in os.listdir(DRAWABLE):
+    if not os.path.isfile(os.path.join(DRAWABLE, f)):
+        continue
+    base, ext = os.path.splitext(f)
+    newbase = re.sub(r'[^a-z0-9_]', '_', base.lower())
+    newbase = re.sub(r'_+', '_', newbase).strip('_')
+    if not newbase:
+        newbase = "extracted"
+    newname = newbase + ext.lower()
+    if newname != f:
+        src = os.path.join(DRAWABLE, f)
+        dst = os.path.join(DRAWABLE, newname)
+        # avoid clobbering
+        n = 1
+        while os.path.exists(dst) and dst != src:
+            dst = os.path.join(DRAWABLE, f"{newbase}_{n}{ext.lower()}")
+            n += 1
+        os.rename(src, dst)
+        print("Renamed", f, "->", os.path.basename(dst))
+
 print("Done")
