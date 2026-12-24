@@ -1,0 +1,13 @@
+# Gradle / build output
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+# Local
+local.properties
+# Python
+scripts/__pycache__/
+# IDE
+.idea/
+*.iml
