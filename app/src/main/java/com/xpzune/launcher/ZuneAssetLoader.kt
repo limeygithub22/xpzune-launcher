@@ -1,6 +1,7 @@
 package com.xpzune.launcher
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -10,8 +11,10 @@ import androidx.core.content.ContextCompat
 
 object ZuneAssetLoader {
     private const val ORANGE = 0xFFE86A17.toInt()
-    private const val MATTE_BLACK = 0xFF111111.toInt()
+    private const val MATTE_BLACK = 0xFF1A1A1A.toInt()
     private const val CHARCOAL = 0xFF1E1E1E.toInt()
+    private const val TITLE_BAR = 0xFF343434.toInt()
+    private const val INACTIVE_TITLE = 0xFF747474.toInt()
 
     fun loadBitmap(context: Context, name: String): BitmapDrawable? {
         val resId = context.resources.getIdentifier(name, "drawable", context.packageName)
@@ -23,26 +26,29 @@ object ZuneAssetLoader {
         return d
     }
 
+    private fun sliceSheet(context: Context, name: String, rows: Int, cols: Int = 1): List<BitmapDrawable> {
+        val bmp = loadBitmap(context, name)?.bitmap ?: return emptyList()
+        val out = mutableListOf<BitmapDrawable>()
+        val cellW = bmp.width / cols
+        val cellH = bmp.height / rows
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val b = Bitmap.createBitmap(bmp, c * cellW, r * cellH, cellW, cellH)
+                val d = BitmapDrawable(context.resources, b)
+                d.isFilterBitmap = false
+                out.add(d)
+            }
+        }
+        return out
+    }
+
     fun startButtonStates(context: Context): StateListDrawable {
         val sld = StateListDrawable()
-        // Try slicing a vertical sprite sheet if present
-        val sprite = loadBitmap(context, "btn_start_sprite")
-        var normal: BitmapDrawable?
-        var hover: BitmapDrawable?
-        var pressed: BitmapDrawable?
-        if (sprite != null) {
-            val bmp = sprite.bitmap
-            val h = bmp.height / 3
-            val w = bmp.width
-            normal = BitmapDrawable(context.resources, android.graphics.Bitmap.createBitmap(bmp, 0, 0, w, h))
-            hover = BitmapDrawable(context.resources, android.graphics.Bitmap.createBitmap(bmp, 0, h, w, h))
-            pressed = BitmapDrawable(context.resources, android.graphics.Bitmap.createBitmap(bmp, 0, 2 * h, w, h))
-            normal.isFilterBitmap = false; hover.isFilterBitmap = false; pressed.isFilterBitmap = false
-        } else {
-            pressed = loadBitmap(context, "btn_start_pressed")
-            normal = loadBitmap(context, "btn_start_normal")
-            hover = pressed ?: normal
-        }
+        // btn_start_normal is a 3-row vertical sprite sheet (normal/hot/pressed).
+        val bands = sliceSheet(context, "btn_start_normal", 3, 1)
+        val normal = bands.getOrElse(0) { loadBitmap(context, "btn_start_normal") }
+        val hover = bands.getOrElse(1) { bands.getOrElse(0) { loadBitmap(context, "btn_start_normal") } }
+        val pressed = bands.getOrElse(2) { bands.getOrElse(1) { loadBitmap(context, "btn_start_normal") } }
         if (pressed != null) sld.addState(intArrayOf(android.R.attr.state_pressed), pressed)
         if (hover != null) sld.addState(intArrayOf(android.R.attr.state_hovered), hover)
         if (normal != null) sld.addState(intArrayOf(), normal)
@@ -53,13 +59,24 @@ object ZuneAssetLoader {
         return sld
     }
 
-    fun fallbackColor(color: Int): Int = color
-
-    fun applyDesktopLabel() {
-        // Helper for callers: set shadow via code if needed
+    fun closeButtonStates(context: Context): StateListDrawable {
+        val sld = StateListDrawable()
+        // btn_close_normal is an 8-row vertical sprite sheet; use rows 0 (normal), 1 (hot), 4 (pressed).
+        val bands = sliceSheet(context, "btn_close_normal", 8, 1)
+        val normal = bands.getOrElse(0) { loadBitmap(context, "btn_close_normal") }
+        val hover = bands.getOrElse(1) { normal }
+        val pressed = bands.getOrElse(4) { hover ?: normal }
+        if (pressed != null) sld.addState(intArrayOf(android.R.attr.state_pressed), pressed)
+        if (hover != null) sld.addState(intArrayOf(android.R.attr.state_hovered), hover)
+        if (normal != null) sld.addState(intArrayOf(), normal)
+        return sld
     }
+
+    fun fallbackColor(color: Int): Int = color
 
     fun matteBlack() = MATTE_BLACK
     fun charcoal() = CHARCOAL
     fun zuneOrange() = ORANGE
+    fun titleBar() = TITLE_BAR
+    fun inactiveTitle() = INACTIVE_TITLE
 }

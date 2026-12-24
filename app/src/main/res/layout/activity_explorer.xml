@@ -3,48 +3,94 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#1E1E1E">
+    android:background="#E2E2E2">
 
     <LinearLayout
         android:id="@+id/titleBar"
         android:layout_width="match_parent"
-        android:layout_height="32dp"
+        android:layout_height="28dp"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
 
-        <ImageButton
-            android:id="@+id/upButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@null"
-            android:contentDescription="Up" />
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_my_computer" />
 
         <TextView
+            android:id="@+id/titleText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="My Computer"
             android:textColor="#FFFFFF"
-            android:paddingStart="8dp" />
+            android:textSize="12sp"
+            android:paddingStart="6dp" />
+
+        <Button
+            android:id="@+id/upButton"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:text="Up"
+            android:textSize="11sp" />
 
         <ImageButton
             android:id="@+id/closeButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:background="@null"
             android:contentDescription="Close" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/addressBar"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="28dp"
-        android:background="#FFFFFF"
-        android:textColor="#000000"
-        android:padding="4dp" />
+        android:layout_height="22dp"
+        android:orientation="horizontal"
+        android:background="#E2E2E2"
+        android:paddingStart="4dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="File" android:paddingEnd="12dp" android:textSize="12sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit" android:paddingEnd="12dp" android:textSize="12sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="View" android:paddingEnd="12dp" android:textSize="12sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tools" android:paddingEnd="12dp" android:textSize="12sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Help" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:orientation="horizontal"
+        android:background="#E2E2E2"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Address" android:textSize="12sp" android:paddingEnd="4dp" />
+        <TextView
+            android:id="@+id/addressBar"
+            android:layout_width="0dp"
+            android:layout_height="22dp"
+            android:layout_weight="1"
+            android:background="#FFFFFF"
+            android:textColor="#000000"
+            android:textSize="12sp"
+            android:padding="2dp" />
+    </LinearLayout>
 
     <ListView
         android:id="@+id/fileList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#FFFFFF" />
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="20dp"
+        android:background="#E2E2E2"
+        android:textColor="#000000"
+        android:textSize="11sp"
+        android:paddingStart="4dp" />
 </LinearLayout>

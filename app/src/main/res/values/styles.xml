@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.XPZune" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">@color/matte_black</item>
-        <item name="android:statusBarColor">@color/matte_black</item>
+        <item name="android:windowBackground">@color/desktop_bg</item>
+        <item name="android:statusBarColor">@color/title_bar</item>
         <item name="android:navigationBarColor">@color/matte_black</item>
     </style>
 </resources>

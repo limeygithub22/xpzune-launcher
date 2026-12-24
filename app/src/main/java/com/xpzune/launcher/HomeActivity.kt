@@ -113,10 +113,12 @@ class HomeActivity : Activity() {
                 setPadding(8, 8, 8, 8)
             }
             val img = ImageView(this).apply {
-                val d = when (ic.type) {
-                    "exe" -> ZuneAssetLoader.loadBitmap(context, "ic_exe")
+                val d = when {
+                    ic.type == "exe" -> ZuneAssetLoader.loadBitmap(context, "ic_exe")
+                    ic.label == "My Computer" -> ZuneAssetLoader.loadBitmap(context, "ic_my_computer")
+                    ic.label == "Control Panel" -> ZuneAssetLoader.loadBitmap(context, "ic_control_panel")
                     else -> ZuneAssetLoader.loadBitmap(context, "ic_folder")
-                } ?: ZuneAssetLoader.loadBitmap(context, "ic_my_computer")
+                } ?: ZuneAssetLoader.loadBitmap(context, "ic_folder")
                 setImageDrawable(d)
                 layoutParams = LinearLayout.LayoutParams(48, 48)
             }
